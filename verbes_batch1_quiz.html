@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verbes irréguliers — Batch 1</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:#F4F6F5;color:#1A1A1A;font-size:15px;line-height:1.6}
+.page{max-width:720px;margin:0 auto;padding:2rem 1rem}
+h1{font-size:22px;font-weight:500;color:#085041;margin-bottom:4px}
+.subtitle{font-size:13px;color:#5A8A80;margin-bottom:2rem}
+.card{background:#fff;border:0.5px solid #D0E8E0;border-radius:12px;padding:1.5rem;margin-bottom:1.5rem}
+label{display:block;font-size:13px;color:#5A8A80;margin-bottom:5px;font-weight:500}
+input[type=text]{width:100%;padding:9px 12px;border:0.5px solid #C8DDD6;border-radius:8px;font-size:14px;font-family:inherit;outline:none;background:#fff;color:#1A1A1A;transition:border-color .15s}
+input[type=text]:focus{border-color:#1D9E75}
+.field{margin-bottom:1rem}
+.identity-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 1rem}
+.identity-grid .field:last-child{grid-column:1/-1}
+.btn{display:inline-block;padding:10px 24px;border-radius:8px;border:none;cursor:pointer;font-size:14px;font-weight:500;font-family:inherit;transition:all .15s}
+.btn-primary{background:#085041;color:#D4F0E8}
+.btn-primary:hover{background:#0F6E56}
+.btn-secondary{background:#E1F5EE;color:#085041;border:0.5px solid #9FE1CB}
+.btn-secondary:hover{background:#C8EDE0}
+.progress-bar{height:4px;background:#E1F5EE;border-radius:2px;margin-bottom:1.5rem;overflow:hidden}
+.progress-fill{height:100%;background:#1D9E75;border-radius:2px;transition:width .3s}
+.q-row{display:grid;grid-template-columns:32px 1fr 180px;align-items:center;gap:12px;padding:9px 0;border-bottom:0.5px solid #EEF5F2}
+.q-row:last-child{border-bottom:none}
+.q-num{font-size:12px;color:#9AB8B2;text-align:right;font-variant-numeric:tabular-nums}
+.q-text{font-size:13.5px;color:#2C2C2A}
+.q-hint{font-size:12px;color:#9AB8B2;margin-top:2px}
+.q-input{padding:7px 10px;border:0.5px solid #C8DDD6;border-radius:6px;font-size:13px;font-family:inherit;outline:none;background:#fff;color:#1A1A1A;width:100%}
+.q-input:focus{border-color:#1D9E75}
+.q-input.ok{background:#E1F5EE;border-color:#5DCAA5;color:#085041}
+.q-input.ko{background:#FAECE7;border-color:#F0997B;color:#712B13}
+.section-label{font-size:11px;font-weight:500;color:#9FE1CB;letter-spacing:.06em;text-transform:uppercase;padding:10px 0 6px;border-bottom:1.5px solid #085041;margin-bottom:2px}
+.score-box{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:1.5rem}
+.metric{background:#F4F6F5;border-radius:8px;padding:1rem;text-align:center}
+.metric-val{font-size:26px;font-weight:500;color:#085041}
+.metric-lbl{font-size:12px;color:#5A8A80;margin-top:2px}
+.corr-answer{font-size:12px;color:#712B13;margin-top:2px}
+.hidden{display:none}
+.btn-row{display:flex;gap:10px;justify-content:flex-end;margin-top:1.5rem}
+.alert{background:#FFF8E7;border:0.5px solid #FAC775;border-radius:8px;padding:10px 14px;font-size:13px;color:#633806;margin-bottom:1rem}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div id="step-identity">
+  <h1>Verbes irréguliers — Batch 1</h1>
+  <p class="subtitle">Polytech Lille · Anglais · 50 questions</p>
+  <div class="card">
+    <div class="identity-grid">
+      <div class="field">
+        <label for="nom">Nom de famille</label>
+        <input type="text" id="nom" placeholder="DUPONT" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="prenom">Prénom</label>
+        <input type="text" id="prenom" placeholder="Marie" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="dept">Département / Filière</label>
+        <input type="text" id="dept" placeholder="GIS, GIM, GEII..." autocomplete="off">
+      </div>
+    </div>
+    <div id="identity-error" class="alert hidden">Veuillez remplir tous les champs.</div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="startQuiz()">Commencer le quiz</button>
+    </div>
+  </div>
+</div>
+
+<div id="step-quiz" class="hidden">
+  <h1>Verbes irréguliers — Batch 1</h1>
+  <p class="subtitle" id="quiz-name"></p>
+  <div class="progress-bar"><div class="progress-fill" id="progress" style="width:0%"></div></div>
+  <div class="card" id="questions-container"></div>
+  <div id="quiz-error" class="alert hidden">Veuillez répondre à toutes les questions.</div>
+  <div class="btn-row">
+    <button class="btn btn-secondary" onclick="goBack()">Retour</button>
+    <button class="btn btn-primary" onclick="corriger()">Corriger</button>
+  </div>
+</div>
+
+<div id="step-results" class="hidden">
+  <h1>Résultats — Batch 1</h1>
+  <p class="subtitle" id="result-name"></p>
+  <div class="card">
+    <div class="score-box">
+      <div class="metric"><div class="metric-val" id="r-score">0</div><div class="metric-lbl">Score / 100</div></div>
+      <div class="metric"><div class="metric-val" id="r-correct">0</div><div class="metric-lbl">Bonnes réponses</div></div>
+      <div class="metric"><div class="metric-val" id="r-wrong">0</div><div class="metric-lbl">Erreurs</div></div>
+    </div>
+    <div id="results-list"></div>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-secondary" onclick="restart()">Recommencer</button>
+    <button class="btn btn-primary" onclick="window.print()">Imprimer</button>
+  </div>
+</div>
+
+</div>
+<script>
+var BANK = [
+  {q:'Quel est le prétérit de "be" ?',       rep:'was / were', alt:['was','were','was/were'],     cat:'Prétérit'},
+  {q:'Quel est le prétérit de "have" ?',     rep:'had',        alt:[],                             cat:'Prétérit'},
+  {q:'Quel est le prétérit de "do" ?',       rep:'did',        alt:[],                             cat:'Prétérit'},
+  {q:'Quel est le prétérit de "go" ?',       rep:'went',       alt:[],                             cat:'Prétérit'},
+  {q:'Quel est le prétérit de "say" ?',      rep:'said',       alt:[],                             cat:'Prétérit'},
+  {q:'Quel est le prétérit de "get" ?',      rep:'got',        alt:[],                             cat:'Prétérit'},
+  {q:'Quel est le prétérit de "make" ?',     rep:'made',       alt:[],                             cat:'Prétérit'},
+  {q:'Quel est le prétérit de "know" ?',     rep:'knew',       alt:[],                             cat:'Prétérit'},
+  {q:'Quel est le prétérit de "think" ?',    rep:'thought',    alt:[],                             cat:'Prétérit'},
+  {q:'Quel est le prétérit de "take" ?',     rep:'took',       alt:[],                             cat:'Prétérit'},
+  {q:'Quel est le prétérit de "see" ?',      rep:'saw',        alt:[],                             cat:'Prétérit'},
+  {q:'Quel est le prétérit de "come" ?',     rep:'came',       alt:[],                             cat:'Prétérit'},
+  {q:'Quel est le prétérit de "give" ?',     rep:'gave',       alt:[],                             cat:'Prétérit'},
+  {q:'Quel est le prétérit de "find" ?',     rep:'found',      alt:[],                             cat:'Prétérit'},
+  {q:'Quel est le prétérit de "tell" ?',     rep:'told',       alt:[],                             cat:'Prétérit'},
+  {q:'Quel est le prétérit de "put" ?',      rep:'put',        alt:[],                             cat:'Prétérit'},
+  {q:'Quel est le prétérit de "feel" ?',     rep:'felt',       alt:[],                             cat:'Prétérit'},
+  {q:'Quel est le prétérit de "become" ?',   rep:'became',     alt:[],                             cat:'Prétérit'},
+  {q:'Quel est le prétérit de "leave" ?',    rep:'left',       alt:[],                             cat:'Prétérit'},
+  {q:'Quel est le prétérit de "keep" ?',     rep:'kept',       alt:[],                             cat:'Prétérit'},
+  {q:'Quel est le participe passé de "be" ?',      rep:'been',     alt:[],           cat:'Participe passé'},
+  {q:'Quel est le participe passé de "have" ?',    rep:'had',      alt:[],           cat:'Participe passé'},
+  {q:'Quel est le participe passé de "do" ?',      rep:'done',     alt:[],           cat:'Participe passé'},
+  {q:'Quel est le participe passé de "go" ?',      rep:'gone',     alt:[],           cat:'Participe passé'},
+  {q:'Quel est le participe passé de "say" ?',     rep:'said',     alt:[],           cat:'Participe passé'},
+  {q:'Quel est le participe passé de "get" ?',     rep:'got',      alt:['gotten'],   cat:'Participe passé'},
+  {q:'Quel est le participe passé de "make" ?',    rep:'made',     alt:[],           cat:'Participe passé'},
+  {q:'Quel est le participe passé de "know" ?',    rep:'known',    alt:[],           cat:'Participe passé'},
+  {q:'Quel est le participe passé de "think" ?',   rep:'thought',  alt:[],           cat:'Participe passé'},
+  {q:'Quel est le participe passé de "take" ?',    rep:'taken',    alt:[],           cat:'Participe passé'},
+  {q:'Quel est le participe passé de "see" ?',     rep:'seen',     alt:[],           cat:'Participe passé'},
+  {q:'Quel est le participe passé de "come" ?',    rep:'come',     alt:[],           cat:'Participe passé'},
+  {q:'Quel est le participe passé de "give" ?',    rep:'given',    alt:[],           cat:'Participe passé'},
+  {q:'Quel est le participe passé de "find" ?',    rep:'found',    alt:[],           cat:'Participe passé'},
+  {q:'Quel est le participe passé de "tell" ?',    rep:'told',     alt:[],           cat:'Participe passé'},
+  {q:'Quel est le participe passé de "put" ?',     rep:'put',      alt:[],           cat:'Participe passé'},
+  {q:'Quel est le participe passé de "feel" ?',    rep:'felt',     alt:[],           cat:'Participe passé'},
+  {q:'Quel est le participe passé de "become" ?',  rep:'become',   alt:[],           cat:'Participe passé'},
+  {q:'Quel est le participe passé de "leave" ?',   rep:'left',     alt:[],           cat:'Participe passé'},
+  {q:'Quel est le participe passé de "keep" ?',    rep:'kept',     alt:[],           cat:'Participe passé'},
+  {q:'Complétez :',  hint:'"She has ___ a famous engineer."',  rep:'become', alt:[],          cat:'En contexte'},
+  {q:'Complétez :',  hint:'"He ___ his phone at home this morning."', rep:'left', alt:[],     cat:'En contexte'},
+  {q:'Complétez :',  hint:'"We have ___ this documentary before."',   rep:'seen', alt:[],     cat:'En contexte'},
+  {q:'Complétez :',  hint:'"They have ___ their best on this project."', rep:'done', alt:['made'], cat:'En contexte'},
+  {q:'Complétez :',  hint:'"She ___ the answer straight away."',      rep:'found', alt:[],    cat:'En contexte'},
+  {q:'Complétez :',  hint:'"He has ___ us the whole story."',         rep:'told', alt:[],     cat:'En contexte'},
+  {q:'Complétez :',  hint:'"We ___ to Lyon last summer."',            rep:'went', alt:[],     cat:'En contexte'},
+  {q:'Complétez :',  hint:'"I have ___ my homework."',                rep:'done', alt:[],     cat:'En contexte'},
+  {q:'Complétez :',  hint:'"She has ___ us a wonderful gift."',       rep:'given', alt:['got'], cat:'En contexte'},
+  {q:'Complétez :',  hint:'"He has ___ the same job for ten years."', rep:'kept', alt:[],     cat:'En contexte'}
+];
+
+var shuffled = [];
+var student = {};
+
+function shuffle(arr){
+  var a=arr.slice();
+  for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}
+  return a;
+}
+
+function show(id){
+  ['step-identity','step-quiz','step-results'].forEach(function(s){
+    document.getElementById(s).classList.add('hidden');
+  });
+  document.getElementById(id).classList.remove('hidden');
+}
+
+function startQuiz(){
+  var nom=document.getElementById('nom').value.trim();
+  var prenom=document.getElementById('prenom').value.trim();
+  var dept=document.getElementById('dept').value.trim();
+  if(!nom||!prenom||!dept){
+    document.getElementById('identity-error').classList.remove('hidden');
+    return;
+  }
+  document.getElementById('identity-error').classList.add('hidden');
+  student={nom:nom,prenom:prenom,dept:dept};
+  shuffled=shuffle(BANK);
+  buildQuiz();
+  document.getElementById('quiz-name').textContent=prenom+' '+nom+' · '+dept;
+  show('step-quiz');
+  window.scrollTo(0,0);
+}
+
+function buildQuiz(){
+  var container=document.getElementById('questions-container');
+  container.innerHTML='';
+  var lastCat='';
+  for(var i=0;i<shuffled.length;i++){
+    var q=shuffled[i];
+    if(q.cat!==lastCat){
+      var lbl=document.createElement('div');
+      lbl.className='section-label';
+      lbl.textContent=q.cat;
+      container.appendChild(lbl);
+      lastCat=q.cat;
+    }
+    var row=document.createElement('div');
+    row.className='q-row';
+    var num=document.createElement('div');
+    num.className='q-num';
+    num.textContent=i+1;
+    var txt=document.createElement('div');
+    txt.className='q-text';
+    txt.textContent=q.q;
+    if(q.hint){
+      var hint=document.createElement('div');
+      hint.className='q-hint';
+      hint.textContent=q.hint;
+      txt.appendChild(hint);
+    }
+    var inp=document.createElement('input');
+    inp.type='text';
+    inp.className='q-input';
+    inp.id='ans-'+i;
+    inp.autocomplete='off';
+    inp.spellcheck=false;
+    inp.addEventListener('input',updateProgress);
+    row.appendChild(num);
+    row.appendChild(txt);
+    row.appendChild(inp);
+    container.appendChild(row);
+  }
+}
+
+function updateProgress(){
+  var filled=0;
+  for(var i=0;i<shuffled.length;i++){
+    var el=document.getElementById('ans-'+i);
+    if(el&&el.value.trim()!=='')filled++;
+  }
+  document.getElementById('progress').style.width=Math.round(filled/shuffled.length*100)+'%';
+}
+
+function normalize(s){
+  return s.trim().toLowerCase().replace(/\s+/g,' ');
+}
+
+function isCorrect(answer, q){
+  var a=normalize(answer);
+  var correct=[normalize(q.rep)].concat(q.alt.map(normalize));
+  return correct.indexOf(a)!==-1;
+}
+
+function corriger(){
+  var missing=false;
+  for(var i=0;i<shuffled.length;i++){
+    var el=document.getElementById('ans-'+i);
+    if(!el||el.value.trim()===''){missing=true;break;}
+  }
+  if(missing){
+    document.getElementById('quiz-error').classList.remove('hidden');
+    return;
+  }
+  document.getElementById('quiz-error').classList.add('hidden');
+  var ok=0;
+  for(var i=0;i<shuffled.length;i++){
+    var el=document.getElementById('ans-'+i);
+    var q=shuffled[i];
+    if(isCorrect(el.value,q)){ok++;el.classList.add('ok');}
+    else{el.classList.add('ko');}
+    el.readOnly=true;
+  }
+  buildResults(ok);
+  show('step-results');
+  window.scrollTo(0,0);
+}
+
+function buildResults(ok){
+  var ko=shuffled.length-ok;
+  var score=Math.round(ok/shuffled.length*100);
+  document.getElementById('result-name').textContent=student.prenom+' '+student.nom+' · '+student.dept;
+  document.getElementById('r-score').textContent=score;
+  document.getElementById('r-correct').textContent=ok;
+  document.getElementById('r-wrong').textContent=ko;
+  var list=document.getElementById('results-list');
+  list.innerHTML='';
+  var lastCat='';
+  for(var i=0;i<shuffled.length;i++){
+    var q=shuffled[i];
+    var ans=document.getElementById('ans-'+i).value.trim();
+    var good=isCorrect(ans,q);
+    if(q.cat!==lastCat){
+      var lbl=document.createElement('div');
+      lbl.className='section-label';
+      lbl.textContent=q.cat;
+      list.appendChild(lbl);
+      lastCat=q.cat;
+    }
+    var row=document.createElement('div');
+    row.className='q-row';
+    var num=document.createElement('div');
+    num.className='q-num';
+    num.textContent=good?'✓':'✗';
+    num.style.color=good?'#1D9E75':'#D85A30';
+    num.style.fontWeight='500';
+    num.style.fontSize='15px';
+    var txt=document.createElement('div');
+    txt.className='q-text';
+    txt.textContent=q.q;
+    if(q.hint){var h=document.createElement('div');h.className='q-hint';h.textContent=q.hint;txt.appendChild(h);}
+    var ansDiv=document.createElement('div');
+    ansDiv.style.textAlign='right';
+    ansDiv.style.fontSize='13px';
+    ansDiv.style.fontWeight=good?'400':'400';
+    ansDiv.style.color=good?'#085041':'#D85A30';
+    ansDiv.textContent=ans||'—';
+    if(!good){
+      var corr=document.createElement('div');
+      corr.className='corr-answer';
+      corr.textContent='Réponse : '+q.rep;
+      ansDiv.appendChild(corr);
+    }
+    row.appendChild(num);
+    row.appendChild(txt);
+    row.appendChild(ansDiv);
+    list.appendChild(row);
+  }
+}
+
+function goBack(){
+  show('step-identity');
+  window.scrollTo(0,0);
+}
+
+function restart(){
+  document.getElementById('nom').value='';
+  document.getElementById('prenom').value='';
+  document.getElementById('dept').value='';
+  show('step-identity');
+  window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
